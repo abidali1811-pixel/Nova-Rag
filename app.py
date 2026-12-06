@@ -44,10 +44,6 @@ if "messages" not in st.session_state:
 for message in st.session_state.messages:
     with st.chat_message(message["role"]):
         st.markdown(message["content"])
-        if message.get("sources"):
-            with st.expander("Sources"):
-                for source in message["sources"]:
-                    st.write(source)
 
 question = st.chat_input("Ask NovaTech a question...")
 if question:
@@ -66,24 +62,9 @@ if question:
                     ],
                 )
                 answer = response.message.content
-                sources = []
-                for citation in getattr(response, "citations", []) or []:
-                    for reference in getattr(citation, "references", []) or []:
-                        file_info = getattr(reference, "file", None)
-                        file_name = getattr(file_info, "name", "Unknown document")
-                        pages = getattr(reference, "pages", None)
-                        page_info = f" — pages {pages}" if pages is not None else ""
-                        source = f"{file_name}{page_info}"
-                        if source not in sources:
-                            sources.append(source)
-
                 st.markdown(answer)
-                if sources:
-                    with st.expander("Sources"):
-                        for source in sources:
-                            st.write(source)
                 st.session_state.messages.append(
-                    {"role": "assistant", "content": answer, "sources": sources}
+                    {"role": "assistant", "content": answer}
                 )
             except Exception as error:
                 st.error(f"Could not get a response from Pinecone: {error}")
